@@ -2,6 +2,10 @@
 
 ## Unreleased — v0.8.0-dev
 
+- Added opt-in, read-only customer catalogue via `getPublicMenu`, `/foodbusiness_menu` and `OpenBusinessMenu` client export; pricing comes from server SQL, with no orders/payment/stock guarantee.
+- Fixed dialog Tab/Shift+Tab keyboard containment and updated roster text to reflect server-validated staff cooking permissions.
+
+
 - Added owner-scoped saved-recipe batch preview in React/Tailwind with server-calculated ingredient/output quantities and sequential preparation time; it does not reserve stock.
 
 - Added a disabled-by-default custom server inventory read contract, strict item/count validation, missing-ingredient reports and owner-scoped availability exports. Reservation and production mutations are disabled by default.

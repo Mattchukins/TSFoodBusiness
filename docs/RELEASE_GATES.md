@@ -57,3 +57,12 @@ Schema 9 self-service duty and shift history require live atomic-write, active-s
 - [ ] Execute the acceptance matrix on live ESX, QBCore and QBox servers.
 - [ ] Verify the packaged production NUI inside FiveM and real MySQL install/upgrade/rollback.
 - [ ] Publish a release only after the above evidence is recorded.
+
+
+## Customer catalogue development gate — December 2026
+
+- [x] Read-only public menu is explicitly gated by `FoodBusiness.Modules.publicMenus = false` by default.
+- [x] Server validates UUID, payload keys, player identity and stored recipe prices; mocks cover identity switches and provider errors.
+- [x] Lua/React client command, export and focused customer display implemented.
+- [ ] Verify command/export, keyboard focus, loading/errors, schema data and menu visibility live on ESX, QBCore and QBox.
+- [ ] Add business owner publishing, item availability, priced carts, payments and order fulfilment before describing this as a POS.

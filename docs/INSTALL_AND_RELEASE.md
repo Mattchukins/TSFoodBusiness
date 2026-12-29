@@ -10,10 +10,14 @@ This resource is **0.8.0-dev**, not a certified release. The instructions below 
 4. Import `sql/install.sql` into the intended MySQL database with stop-on-error enabled. Do **not** use `sql/uninstall.sql` to upgrade; it removes resource data.
 5. From `web/`, run `npm ci`, `npm run check` and `npm run build`. Confirm `web/dist/index.html` and `web/dist/assets/` are present in the deployment package.
 6. Set `FoodBusiness.Framework` to the actual primary framework in `shared/config.lua` if auto detection is ambiguous.
-7. Keep `FoodBusiness.Modules.kitchen = false`, and leave orders, finance, NPC customers and offline sales disabled until separately tested and implemented.
+7. Keep `FoodBusiness.Modules.kitchen = false`, `FoodBusiness.Modules.publicMenus = false`, and leave orders, finance, NPC customers and offline sales disabled until separately tested and implemented. The public menu has no publishing control and should be enabled only on disposable staging servers.
 8. Add `ensure ts-foodbusiness` to `server.cfg` **after** the framework and required ox resources. Grant trusted administrators `add_ace group.admin tsfoodbusiness.create allow` or an equivalent narrowly scoped ACE.
 9. Start the resource. Check console for schema/integrity errors. The resource must refuse database-dependent functionality on schema mismatch; do not bypass that check.
 10. Open `/foodbusiness_ui` with an authorized test character. Create a disposable business and verify recipes, stations, staff and operations according to [live QA](STAFF_BUSINESS_LIVE_QA.md).
+
+## Optional customer menu staging
+
+For read-only menu trials only, follow [PUBLIC_MENU_STAGING.md](PUBLIC_MENU_STAGING.md) and then restore `publicMenus = false`. All saved recipes become visible to connected characters who know the business UUID while this flag is enabled.
 
 ## Release checks
 

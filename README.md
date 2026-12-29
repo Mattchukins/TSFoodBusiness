@@ -14,6 +14,12 @@ Do not advertise ESX/QBCore/QBox support until each is tested live. See [compati
 
 Startup also requires InnoDB tables and the expected primary/unique audit keys. Reapplying `CREATE TABLE IF NOT EXISTS` scripts does not repair an existing table's engine or indexes. If startup reports an integrity mismatch, keep the resource stopped, back up the database and have the operator inspect and repair that schema before restarting.
 
+## Read-only public menu (staging opt-in)
+
+The customer-facing catalogue is **disabled by default**. On a disposable staging server only, set `FoodBusiness.Modules.publicMenus = true` in `shared/config.lua`, restart and use `/foodbusiness_menu <business UUID>` as a connected player. Other Lua client resources may call `exports['ts-foodbusiness']:OpenBusinessMenu(businessId)` to open the same screen from a register or target.
+
+The menu lists the business name/type and up to 100 current recipe names/prices from server-owned SQL. It intentionally has no publishing/visibility controls, so **enabling it exposes every saved recipe for a business to any connected character who knows the UUID**. Do not enable on a production server until publication controls and live verification exist. There is no stock check, cart, payment, POS, order, booking, collection or fulfilment. See [staging acceptance](docs/PUBLIC_MENU_STAGING.md).
+
 ## Interface development
 
 The NUI uses React and TypeScript with Tailwind CSS utilities. Add interface styling in React components using Tailwind; shared colors, focus shadows and the compact breakpoint are defined in `web/tailwind.config.js`. PostCSS compiles Tailwind and Autoprefixer during the Vite build. `web/src/style.css` keeps only Tailwind directives and global canvas, typography, focus and reduced-motion rules. Preflight is disabled to preserve existing browser typography and transparent FiveM rendering. Client/server game logic remains Lua.

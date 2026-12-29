@@ -11,7 +11,7 @@ Source coverage updated 2026-11-05 (live validation remains outstanding). This i
 | Cooking jobs | Durable intents, server timing, replay/recovery, React Kitchen | Implemented locally, **disabled by default** | Provider atomicity and live conservation tests |
 | Staff and duty | Roster, role lookup, manual duty, self-service shifts, guarded disconnect close; assigned cooks/managers now permitted in conventional cooking while cashiers remain blocked | Partial; source and mocked contracts, live unverified | Live roles, revocation, identity-switch, reconnect and database tests |
 | Supplies | Supplier catalog entries | Partial; purchasing disabled | Purchase/receive/stock reconciliation |
-| Orders and POS | Roadmap only | Not implemented | Paid order→KDS→collection |
+| Orders and POS | Read-only customer menu and server-priced recipe catalogue behind disabled-by-default flag; no ordering, payments or stock checks | Partial catalogue; POS not implemented | Add publication, carts, checkout, KDS and collection |
 | Internal finance | Roadmap contracts | Not implemented | Idempotent settlement and ledger |
 | Cooking minigames and quality | Roadmap only | Not implemented | Server-authoritative stages and quality |
 | Spoilage/storage | Roadmap only | Not implemented | Metadata and storage tests |
