@@ -27,6 +27,7 @@ jobs:
       - run: lua5.4 tests/staff_disconnect.lua
       - run: lua5.4 tests/cooking_access.lua
       - run: lua5.4 tests/public_menu.lua
+      - run: lua5.4 tests/public_quote.lua
       - run: lua5.4 tests/inventory_mutations.lua
       - run: lua5.4 tests/inventory_stateful_contract.lua
       - run: lua5.4 tests/ox_inventory_adapter.lua

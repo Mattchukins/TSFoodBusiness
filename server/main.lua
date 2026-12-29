@@ -67,8 +67,11 @@ local function handleRequest(src, request)
     if not person or not validText(person.id, 80) then
         respond(src, request.requestId, { ok = false, error = 'identity_unavailable' }); return
     end
-    if request.action == 'getPublicMenu' then
-        respond(src, request.requestId, PublicMenu.handle(src, person.id, request.data))
+    if request.action == 'getPublicMenu' or request.action == 'getPublicQuote' then
+        local result = request.action == 'getPublicMenu'
+            and PublicMenu.handle(src, person.id, request.data)
+            or PublicMenu.quote(src, person.id, request.data)
+        respond(src, request.requestId, result)
         return
     end
     if request.action == 'listMyStaffBusinesses' or request.action == 'setMyStaffDuty' or request.action == 'listStaffShifts' or request.action == 'listStaffRoles' or request.action == 'listStaff' or request.action == 'assignStaffMember'
