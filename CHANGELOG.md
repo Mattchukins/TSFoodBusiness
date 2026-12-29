@@ -3,6 +3,7 @@
 ## Unreleased — v0.8.0-dev
 
 - Added opt-in, read-only customer catalogue via `getPublicMenu`, `/foodbusiness_menu` and `OpenBusinessMenu` client export; pricing comes from server SQL, with no orders/payment/stock guarantee.
+- Added `getPublicQuote` with bounded, unique recipe quantities (1–16 lines, 1–20 each), server-only price computation and an accessible non-binding basket preview; no stock reservation or checkout.
 - Fixed dialog Tab/Shift+Tab keyboard containment and updated roster text to reflect server-validated staff cooking permissions.
 
 

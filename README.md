@@ -18,7 +18,7 @@ Startup also requires InnoDB tables and the expected primary/unique audit keys. 
 
 The customer-facing catalogue is **disabled by default**. On a disposable staging server only, set `FoodBusiness.Modules.publicMenus = true` in `shared/config.lua`, restart and use `/foodbusiness_menu <business UUID>` as a connected player. Other Lua client resources may call `exports['ts-foodbusiness']:OpenBusinessMenu(businessId)` to open the same screen from a register or target.
 
-The menu lists the business name/type and up to 100 current recipe names/prices from server-owned SQL. It intentionally has no publishing/visibility controls, so **enabling it exposes every saved recipe for a business to any connected character who knows the UUID**. Do not enable on a production server until publication controls and live verification exist. There is no stock check, cart, payment, POS, order, booking, collection or fulfilment. See [staging acceptance](docs/PUBLIC_MENU_STAGING.md).
+The menu lists the business name/type and up to 100 current recipe names/prices from server-owned SQL. It intentionally has no publishing/visibility controls, so **enabling it exposes every saved recipe for a business to any connected character who knows the UUID**. Do not enable on a production server until publication controls and live verification exist. Players can select quantities and request a **server-calculated, non-binding basket price preview**. There is no persistent cart, stock check, payment, POS checkout, order, collection or fulfilment. See [staging acceptance](docs/PUBLIC_MENU_STAGING.md).
 
 ## Interface development
 
