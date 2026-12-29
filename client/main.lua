@@ -31,7 +31,7 @@ RegisterNUICallback('request', function(data, cb)
         or (data.action ~= 'listBusinesses' and data.action ~= 'listPresets' and data.action ~= 'listStationTypes'
             and data.action ~= 'listMyStaffBusinesses' and data.action ~= 'setMyStaffDuty' and data.action ~= 'listStaffShifts' and data.action ~= 'listStaffRoles' and data.action ~= 'listStaff'
             and data.action ~= 'setStaffDuty' and data.action ~= 'assignStaffMember' and data.action ~= 'updateStaffMember' and data.action ~= 'removeStaffMember'
-            and data.action ~= 'listCookingTargets' and data.action ~= 'beginCooking' and data.action ~= 'finishCooking' and data.action ~= 'cancelCooking'
+            and data.action ~= 'getPublicMenu' and data.action ~= 'listCookingTargets' and data.action ~= 'beginCooking' and data.action ~= 'finishCooking' and data.action ~= 'cancelCooking'
             and data.action ~= 'listCookingJobs' and data.action ~= 'startCookingJob'
             and data.action ~= 'finishCookingJob' and data.action ~= 'cancelCookingJob'
             and data.action ~= 'inspectCookingJob' and data.action ~= 'resumeCookingJob'
@@ -85,6 +85,24 @@ RegisterNetEvent('tsfb:response', function(message)
             and refreshCookingTargets then SetTimeout(250, refreshCookingTargets) end
     end
 end)
+
+-- Read-only catalogue for a known business. External register/target resources may
+-- call this client export, or testers can use /foodbusiness_menu <business UUID>.
+local function openBusinessMenu(businessId)
+    if not FoodBusiness.Modules.publicMenus
+        or not FoodBusiness.validJobId(businessId) then return false end
+    uiOpen = true
+    SetNuiFocus(true, true)
+    SendNUIMessage({ action = 'openPublicMenu', businessId = businessId })
+    return true
+end
+exports('OpenBusinessMenu', openBusinessMenu)
+RegisterCommand('foodbusiness_menu', function(_, args)
+    if not openBusinessMenu(args[1]) then
+        lib.notify({ type = 'error',
+            description = 'Menu browsing is disabled or the business ID is invalid.' })
+    end
+end, false)
 
 -- Development shell only. No gameplay operation is exposed by this command.
 RegisterCommand('foodbusiness_ui', function()

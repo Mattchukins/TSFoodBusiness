@@ -6,6 +6,7 @@ import { StaffRoster, type StaffResponse } from './components/StaffRoster'
 import { KitchenJobs, type CookingResponse } from './components/KitchenJobs'
 import { ProductionEditor } from './components/ProductionEditor'
 import { Panel } from './components/Panel'
+import { PublicMenu, type PublicMenuData } from './components/PublicMenu'
 import { StationCard, type Station } from './components/StationCard'
 
 type Page = 'overview' | 'businesses' | 'operations' | 'kitchen' | 'stations' | 'orders' | 'finance' | 'suppliers' | 'activity' | 'staff' | 'duty'
@@ -25,7 +26,7 @@ type Recipe = { id: string; name: string; price_cents: number; ingredients: Ingr
 type Supplier = { id: string; name: string; item_name: string; unit_price_cents: number }
 type Operations = { opens_minute: number; closes_minute: number; seat_capacity: number; queue_capacity: number }
 type AuditEntry = { action: string; details: string; created_at: string | number }
-type Result = CookingResponse & StaffResponse & DutyResponse & { stockReport?: { available: boolean; ingredients: { item: string; required: number; available: number; missing: number }[] }; productionPlan?: { ingredients: Ingredient[]; outputItem: string; outputQuantity: number; durationSeconds: number; stationType: string; batches: number }; productionProfile?: { station_type: string; output_item: string; output_quantity: number; duration_seconds: number } | null; ok: boolean; error?: string; businesses?: Business[]; presets?: Preset[]; stationTypes?: string[]; recipes?: Recipe[]; suppliers?: Supplier[]; quote?: Recipe; operations?: Operations | null; audit?: AuditEntry[]; stations?: Station[] }
+type Result = CookingResponse & StaffResponse & DutyResponse & { stockReport?: { available: boolean; ingredients: { item: string; required: number; available: number; missing: number }[] }; productionPlan?: { ingredients: Ingredient[]; outputItem: string; outputQuantity: number; durationSeconds: number; stationType: string; batches: number }; productionProfile?: { station_type: string; output_item: string; output_quantity: number; duration_seconds: number } | null; ok: boolean; error?: string; businesses?: Business[]; presets?: Preset[]; stationTypes?: string[]; recipes?: Recipe[]; suppliers?: Supplier[]; quote?: Recipe; operations?: Operations | null; audit?: AuditEntry[]; stations?: Station[]; menu?: PublicMenuData }
 async function request(action: string, payload: Record<string, unknown>): Promise<Result> {
   const name = (window as Window & { GetParentResourceName?: () => string }).GetParentResourceName?.()
   if (!name) return { ok: false, error: 'FiveM resource unavailable' }
@@ -51,6 +52,7 @@ async function request(action: string, payload: Record<string, unknown>): Promis
 function App() {
   const [open, setOpen] = useState(false)
   const [page, setPage] = useState<Page>('overview')
+  const [publicBusinessId, setPublicBusinessId] = useState('')
   const closeRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLElement>(null)
   const [businesses, setBusinesses] = useState<Business[]>([])
@@ -93,7 +95,11 @@ function App() {
   useEffect(() => {
     const listener = (event: MessageEvent<unknown>) => {
       if (!event.data || typeof event.data !== 'object' || !('action' in event.data)) return
-      if (event.data.action === 'open') { setPage('overview'); setOpen(true) }
+      if (event.data.action === 'open') { setPublicBusinessId(''); setPage('overview'); setOpen(true) }
+      if (event.data.action === 'openPublicMenu' && 'businessId' in event.data
+        && typeof event.data.businessId === 'string') {
+        setPublicBusinessId(event.data.businessId); setOpen(true)
+      }
       if (event.data.action === 'close') setOpen(false)
     }
     window.addEventListener('message', listener)
@@ -336,6 +342,18 @@ function App() {
     return () => document.removeEventListener('keydown', keydown)
   }, [open])
   if (!open) return null
+  if (publicBusinessId) return <main ref={dialogRef} tabIndex={-1}
+    className="fixed inset-0 flex items-center justify-center p-[2vh] bg-[rgba(1,3,10,.8)] compact:p-0"
+    role="dialog" aria-modal="true" aria-label="Restaurant menu">
+    <div className="flex flex-col w-[min(950px,95vw)] h-[90vh] overflow-hidden bg-surface border border-solid border-border rounded-[18px] shadow-device compact:w-screen compact:h-screen compact:rounded-none">
+      <header className="flex items-center justify-between border-0 border-b border-solid border-border bg-raised p-4">
+        <strong>Food Business — Menu</strong>
+        <button ref={closeRef} type="button" onClick={() => void close()}
+          className="rounded-lg border border-solid border-border bg-control px-4 py-2">Close menu</button>
+      </header>
+      <PublicMenu businessId={publicBusinessId} request={request} />
+    </div>
+  </main>
   return <main ref={dialogRef} tabIndex={-1} className="fixed inset-0 flex items-center justify-center p-[2vh] bg-[rgba(1,3,10,.8)] compact:p-0" role="dialog" aria-modal="true" aria-label="TwilightStore Food Business">
     <section className="flex flex-col w-[min(1400px,97vw)] h-[94vh] overflow-hidden bg-surface border border-solid border-border rounded-[18px] shadow-device compact:h-screen compact:w-screen compact:rounded-none"><header className="flex items-center justify-between min-h-[72px] py-3 px-5 bg-raised border-0 border-b border-solid border-border [&_button]:py-[9px] [&_button]:px-[15px] [&_button]:border [&_button]:border-solid [&_button]:border-border [&_button]:rounded-lg [&_button]:bg-control"><div className="flex items-center gap-3 [&_strong]:block [&_small]:block [&_small]:text-muted"><span className="grid place-items-center w-[38px] h-[38px] rounded-xl bg-accent font-bold">TS</span><div><strong>Food Business</strong><small>TwilightStore hospitality</small></div></div><button ref={closeRef} onClick={() => void close()} aria-label="Close Food Business">Close</button></header>
       <div className="grid grid-cols-[240px_minmax(0,1fr)] flex-1 min-h-0 compact:grid-cols-[115px_minmax(0,1fr)]"><nav className="flex flex-col gap-1 p-4 border-0 border-r border-solid border-border compact:p-2 [&_button]:text-left [&_button]:p-[11px] [&_button]:border-0 [&_button]:rounded-lg [&_button]:bg-transparent [&_button:hover]:bg-[#36244f] [&_button[aria-current=page]]:bg-[#36244f] compact:[&_button]:p-2 compact:[&_button]:text-[.85rem] [&_small]:mt-auto [&_small]:text-muted" aria-label="Food Business sections">{pages.map(item => <button key={item.id} disabled={busy} onClick={() => setPage(item.id)} aria-current={page === item.id ? 'page' : undefined}>{item.label}</button>)}<small>Development · v0.8.0-dev</small></nav>
