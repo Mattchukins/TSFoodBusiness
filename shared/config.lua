@@ -8,6 +8,7 @@ FoodBusiness.Modules = {
     suppliers = true,
     kitchen = false,
     orders = false,
+    publicMenus = false, -- opt-in read-only customer catalogue
     finance = false,
     operations = true,
     stations = true,
