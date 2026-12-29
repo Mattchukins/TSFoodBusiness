@@ -6,7 +6,7 @@ import { StaffRoster, type StaffResponse } from './components/StaffRoster'
 import { KitchenJobs, type CookingResponse } from './components/KitchenJobs'
 import { ProductionEditor } from './components/ProductionEditor'
 import { Panel } from './components/Panel'
-import { PublicMenu, type PublicMenuData } from './components/PublicMenu'
+import { PublicMenu, type PublicMenuData, type PublicCartQuote } from './components/PublicMenu'
 import { StationCard, type Station } from './components/StationCard'
 
 type Page = 'overview' | 'businesses' | 'operations' | 'kitchen' | 'stations' | 'orders' | 'finance' | 'suppliers' | 'activity' | 'staff' | 'duty'
@@ -26,7 +26,7 @@ type Recipe = { id: string; name: string; price_cents: number; ingredients: Ingr
 type Supplier = { id: string; name: string; item_name: string; unit_price_cents: number }
 type Operations = { opens_minute: number; closes_minute: number; seat_capacity: number; queue_capacity: number }
 type AuditEntry = { action: string; details: string; created_at: string | number }
-type Result = CookingResponse & StaffResponse & DutyResponse & { stockReport?: { available: boolean; ingredients: { item: string; required: number; available: number; missing: number }[] }; productionPlan?: { ingredients: Ingredient[]; outputItem: string; outputQuantity: number; durationSeconds: number; stationType: string; batches: number }; productionProfile?: { station_type: string; output_item: string; output_quantity: number; duration_seconds: number } | null; ok: boolean; error?: string; businesses?: Business[]; presets?: Preset[]; stationTypes?: string[]; recipes?: Recipe[]; suppliers?: Supplier[]; quote?: Recipe; operations?: Operations | null; audit?: AuditEntry[]; stations?: Station[]; menu?: PublicMenuData }
+type Result = CookingResponse & StaffResponse & DutyResponse & { stockReport?: { available: boolean; ingredients: { item: string; required: number; available: number; missing: number }[] }; productionPlan?: { ingredients: Ingredient[]; outputItem: string; outputQuantity: number; durationSeconds: number; stationType: string; batches: number }; productionProfile?: { station_type: string; output_item: string; output_quantity: number; duration_seconds: number } | null; ok: boolean; error?: string; businesses?: Business[]; presets?: Preset[]; stationTypes?: string[]; recipes?: Recipe[]; suppliers?: Supplier[]; quote?: Recipe; operations?: Operations | null; audit?: AuditEntry[]; stations?: Station[]; menu?: PublicMenuData; cartQuote?: PublicCartQuote }
 async function request(action: string, payload: Record<string, unknown>): Promise<Result> {
   const name = (window as Window & { GetParentResourceName?: () => string }).GetParentResourceName?.()
   if (!name) return { ok: false, error: 'FiveM resource unavailable' }
