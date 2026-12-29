@@ -52,6 +52,7 @@ function App() {
   const [open, setOpen] = useState(false)
   const [page, setPage] = useState<Page>('overview')
   const closeRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLElement>(null)
   const [businesses, setBusinesses] = useState<Business[]>([])
   const [presets, setPresets] = useState<Preset[]>([])
   const [businessName, setBusinessName] = useState('')
@@ -321,7 +322,13 @@ function App() {
     const keydown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { event.preventDefault(); void close() }
       if (event.key !== 'Tab') return
-      const elements = [...document.querySelectorAll<HTMLElement>('.device summary, .device button:not([disabled]), .device input:not([disabled]), .device select:not([disabled]), .device textarea:not([disabled]), .device a[href]')]
+      const elements = [...(dialogRef.current?.querySelectorAll<HTMLElement>(
+        'summary, button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href]'
+      ) ?? [])].filter(element => element.getClientRects().length > 0 && element.getAttribute('aria-hidden') !== 'true')
+      if (!elements.length) { event.preventDefault(); dialogRef.current?.focus(); return }
+      if (!dialogRef.current?.contains(document.activeElement)) {
+        event.preventDefault(); elements[0].focus(); return
+      }
       if (event.shiftKey && document.activeElement === elements[0]) { event.preventDefault(); elements[elements.length - 1]?.focus() }
       else if (!event.shiftKey && document.activeElement === elements[elements.length - 1]) { event.preventDefault(); elements[0]?.focus() }
     }
@@ -329,7 +336,7 @@ function App() {
     return () => document.removeEventListener('keydown', keydown)
   }, [open])
   if (!open) return null
-  return <main className="fixed inset-0 flex items-center justify-center p-[2vh] bg-[rgba(1,3,10,.8)] compact:p-0" role="dialog" aria-modal="true" aria-label="TwilightStore Food Business">
+  return <main ref={dialogRef} tabIndex={-1} className="fixed inset-0 flex items-center justify-center p-[2vh] bg-[rgba(1,3,10,.8)] compact:p-0" role="dialog" aria-modal="true" aria-label="TwilightStore Food Business">
     <section className="flex flex-col w-[min(1400px,97vw)] h-[94vh] overflow-hidden bg-surface border border-solid border-border rounded-[18px] shadow-device compact:h-screen compact:w-screen compact:rounded-none"><header className="flex items-center justify-between min-h-[72px] py-3 px-5 bg-raised border-0 border-b border-solid border-border [&_button]:py-[9px] [&_button]:px-[15px] [&_button]:border [&_button]:border-solid [&_button]:border-border [&_button]:rounded-lg [&_button]:bg-control"><div className="flex items-center gap-3 [&_strong]:block [&_small]:block [&_small]:text-muted"><span className="grid place-items-center w-[38px] h-[38px] rounded-xl bg-accent font-bold">TS</span><div><strong>Food Business</strong><small>TwilightStore hospitality</small></div></div><button ref={closeRef} onClick={() => void close()} aria-label="Close Food Business">Close</button></header>
       <div className="grid grid-cols-[240px_minmax(0,1fr)] flex-1 min-h-0 compact:grid-cols-[115px_minmax(0,1fr)]"><nav className="flex flex-col gap-1 p-4 border-0 border-r border-solid border-border compact:p-2 [&_button]:text-left [&_button]:p-[11px] [&_button]:border-0 [&_button]:rounded-lg [&_button]:bg-transparent [&_button:hover]:bg-[#36244f] [&_button[aria-current=page]]:bg-[#36244f] compact:[&_button]:p-2 compact:[&_button]:text-[.85rem] [&_small]:mt-auto [&_small]:text-muted" aria-label="Food Business sections">{pages.map(item => <button key={item.id} disabled={busy} onClick={() => setPage(item.id)} aria-current={page === item.id ? 'page' : undefined}>{item.label}</button>)}<small>Development · v0.8.0-dev</small></nav>
         <section className="overflow-auto p-[clamp(20px,4vw,50px)] compact:p-[18px] [&_h1]:mt-0 [&_h1]:mb-7" aria-labelledby="page-title"><p className="text-[#c9a7f5] tracking-[.14em] text-xs">FOOD BUSINESS</p><h1 id="page-title">{pages.find(item => item.id === page)?.label}</h1>
